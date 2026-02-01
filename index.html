@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine?</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      background: #ffe6f0;
+      margin: 0;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 3em;
+      color: #e60073;
+      margin-top: 100px;
+    }
+    #tease {
+      margin-top: 20px;
+      font-size: 1.5em;
+      min-height: 40px;
+      color: #cc0066;
+    }
+    button {
+      padding: 15px 25px;
+      margin: 20px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .yes { background-color: #ff4d4d; color: white; }
+    .no { background-color: #666; color: white; position: absolute; }
+    #confetti, #hearts {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    /* Wobble animation for button */
+    @keyframes wobble {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(5deg); }
+      50% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .wobble {
+      animation: wobble 0.4s ease;
+    }
+
+    /* Bounce + color change for tease messages */
+    @keyframes bounceColor {
+      0% { transform: scale(1); color: #cc0066; }
+      25% { transform: scale(1.2); color: #ff3399; }
+      50% { transform: scale(0.9); color: #ff66b2; }
+      75% { transform: scale(1.1); color: #e60073; }
+      100% { transform: scale(1); color: #cc0066; }
+    }
+    .animatedTease {
+      animation: bounceColor 0.8s ease;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dupuu Will you be my Valentine? 💘</h1>
+  <button class="yes" onclick="sayYes()">Yes</button>
+  <button class="no" onclick="sayNo()" onmouseover="runAway(this)">No</button>
+  <div id="tease"></div>
+  <canvas id="confetti"></canvas>
+  <canvas id="hearts"></canvas>
+
+  <!-- Funny boing sound -->
+  <audio id="boingSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3" preload="auto"></audio>
+
+  <script>
+    const valentinePuns = [
+      "You can’t say no, you’re stuck with me 💘",
+      "Are you made of copper and tellurium? Because you’re Cu-Te 😍",
+      "No escape! Love always finds a way 💕",
+      "You must be a magician, because whenever you’re around, everyone else disappears ✨",
+      "Roses are red, violets are blue, you can’t click no, so yes will do 🌹"
+    ];
+
+    let noAttempts = 0;
+
+    function sayYes() {
+      showTease("Woohoo! You’re officially my Valentine 🎉💖");
+      startConfetti();
+    }
+
+    function sayNo() {
+      showTease("Oops… that option isn’t allowed 😜");
+    }
+
+    function runAway(btn) {
+      // Add wobble effect
+      btn.classList.add("wobble");
+      setTimeout(() => {
+        btn.classList.remove("wobble");
+        btn.style.top = Math.random() * (window.innerHeight - 50) + "px";
+        btn.style.left = Math.random() * (window.innerWidth - 100) + "px";
+        document.getElementById("boingSound").play(); // Play funny sound
+
+        // Count attempts
+        noAttempts++;
+        const pun = valentinePuns[Math.floor(Math.random() * valentinePuns.length)];
+        let tease = "";
+        if (noAttempts === 3) tease = "That’s your 3rd attempt… just say yes already 😏";
+        if (noAttempts === 5) tease = "5 tries? Clearly fate wants you to be my Valentine 💘";
+        if (noAttempts === 10) tease = "10 attempts?! Okay, now you’re just playing hard to get 😂";
+
+        showTease(pun + (tease ? " " + tease : ""));
+      }, 400); // Wait for wobble animation to finish
+    }
+
+    function showTease(message) {
+      const teaseDiv = document.getElementById("tease");
+      teaseDiv.innerText = message;
+      teaseDiv.classList.remove("animatedTease");
+      void teaseDiv.offsetWidth; // restart animation
+      teaseDiv.classList.add("animatedTease");
+    }
+
+    // Confetti effect
+    function startConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({length: 100}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 6 + 4,
+        color: `hsl(${Math.random()*360},100%,50%)`
+      }));
+      function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          p.y += 2;
+          if(p.y > canvas.height) p.y = 0;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // Floating hearts background
+    const heartsCanvas = document.getElementById('hearts');
+    const hctx = heartsCanvas.getContext('2d');
+    heartsCanvas.width = window.innerWidth;
+    heartsCanvas.height = window.innerHeight;
+    const hearts = Array.from({length: 30}, () => ({
+      x: Math.random() * heartsCanvas.width,
+      y: Math.random() * heartsCanvas.height,
+      size: Math.random() * 20 + 10,
+      speed: Math.random() * 1 + 0.5
+    }));
+    function drawHearts() {
+      hctx.clearRect(0,0,heartsCanvas.width,heartsCanvas.height);
+      hearts.forEach(h => {
+        hctx.fillStyle = "#ff3399";
+        hctx.beginPath();
+        hctx.moveTo(h.x, h.y);
+        hctx.arc(h.x - h.size/2, h.y, h.size/2, 0, Math.PI, true);
+        hctx.arc(h.x + h.size/2, h.y, h.size/2, 0, Math.PI, true);
+        hctx.lineTo(h.x, h.y + h.size);
+        hctx.fill();
+        h.y -= h.speed;
+        if(h.y < -20) h.y = heartsCanvas.height + 20;
+      });
+      requestAnimationFrame(drawHearts);
+    }
+    drawHearts();
+  </script>
+</body>
+</html>
